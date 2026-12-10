@@ -25,11 +25,21 @@ demand. Its floats are always word-swapped (CDAB), as the sheet specifies.
 
 ## Line timing
 
-Each meter asks its connection for 100 ms of quiet on the line before and
-after its requests (`MESSAGE_SPACING`). With a shorter gap a meter now and then
-missed a request that followed another meter's reply too closely, which showed
-as a timeout. On a 9600 baud bus with one EM4M polled every 2 s and three EM2Ms,
-the line stays about half idle.
+Each meter asks its connection for quiet on the line before and after its
+requests (`message_spacing`); the connection keeps the longer of the two
+meters' gaps between one exchange and the next.
+
+- The EM4M takes a request straight after its own reply. It keeps 100 ms
+  (`MESSAGE_SPACING`).
+- An EM2M misses any request that comes within about 30 ms of its own reply,
+  and after an EM2M's reply the next request to another meter is less reliable
+  until about 200 ms. It keeps 200 ms.
+
+Measured on a 9600 baud line with one EM4M and three EM2Ms: with 200 ms one
+request in about 80 went unanswered after an EM2M's reply, against about one in
+ten at 30 ms. An EM2M live poll then takes about 0.3 s of the line and an EM4M
+live poll about 0.45 s, so three EM2Ms and an EM4M all polled every 2 s keep it
+about two thirds busy; slower EM2M polling leaves more room.
 
 ## Live and energy groups
 

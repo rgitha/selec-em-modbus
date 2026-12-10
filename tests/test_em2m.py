@@ -81,4 +81,4 @@ def test_meter_keeps_the_line_quiet_around_its_requests(
 ) -> None:
     EM2M(mock_modbus_unit)
 
-    assert mock_modbus_unit.message_spacing == 0.1
+    assert mock_modbus_unit.message_spacing == 0.2
