@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "selec-em-modbus"
+version = "0.0.0"
+description = "Read Selec energy meters (EM4M three-phase, EM2M single-phase) over Modbus as typed Python objects."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER", "NOTICE"]
+authors = [{ name = "rgitha" }]
+keywords = ["modbus", "selec", "energy-meter", "em4m", "em2m", "rs485"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Topic :: Home Automation",
+    "Typing :: Typed",
+]
+# Callers inject the unit; tmodbus is the backend tests and the query script use.
+dependencies = ["modbus-connection[tmodbus]>=4.12.1"]
+
+[project.urls]
+Homepage = "https://github.com/rgitha/selec-em-modbus"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "syrupy>=7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/selec_em_modbus"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "D"]
+# Docstrings name things, like modbus-connection's; class covers D107.
+ignore = ["D107", "D401"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.mypy]
+python_version = "3.13"
+files = ["src", "tests", "script"]
+strict = true
+
+[tool.ruff.lint.per-file-ignores]
+# A test's name documents it; a docstring is only for a needed why.
+"tests/*" = ["D100", "D103", "D104"]
