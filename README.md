@@ -41,6 +41,13 @@ ten at 30 ms. An EM2M live poll then takes about 0.3 s of the line and an EM4M
 live poll about 0.45 s, so three EM2Ms and an EM4M all polled every 2 s keep it
 about two thirds busy; slower EM2M polling leaves more room.
 
+Each meter also asks its connection for a 2 s reply timeout
+(`REPLY_TIMEOUT`). The meters answer within about 0.3 s, and an unanswered
+request holds the line until the timeout runs out. modbus-connection uses the
+longest timeout any device on the connection asks for, so a slower device
+sharing it still gets its own; and it can only lengthen the timeout of a link
+that is already open, so the 2 s takes effect from when the link next opens.
+
 ## Live and energy groups
 
 Each meter is polled in two groups, so a caller can read them on different
