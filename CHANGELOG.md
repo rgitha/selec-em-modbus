@@ -14,6 +14,8 @@ All notable changes to `selec-em-modbus`. The format follows
   fall.
 - EM4M byte order from register 40070, serial number, wiring, dual source and
   DG running state, plus derived grid and DG power.
+- Setup, run by the first poll, reads only the EM4M's word order and serial
+  number; every meter has its settings blocks.
 - Settings read with each energy poll and written with
   `async_write_setting()`, which reads the value back: EM4M wiring (40004),
   dual source (40011), backlight off (40015) and input terminals (40046); EM2M

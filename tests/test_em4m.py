@@ -67,10 +67,14 @@ async def test_energy_values(em4m: EM4M) -> None:
     assert em4m.energy.apparent_energy_l3 == 499.45
 
 
-async def test_setup_reads_settings_and_serial(em4m: EM4M) -> None:
+async def test_setup_reads_word_order_and_serial(em4m: EM4M) -> None:
     await em4m.async_ensure_setup()
-
     assert em4m.word_order == "big"
+    assert em4m.serial_number == "00A1B2C3"
+    # The settings come with the energy poll.
+    assert em4m.wiring is None
+
+    await em4m.async_update_energy()
     assert em4m.wiring is Em4mWiring.THREE_PHASE_FOUR_WIRE
     assert em4m.dual_source is True
     assert em4m.settings is not None
@@ -120,7 +124,6 @@ async def test_meter_without_endianness_register_reads_big_endian(
     await meter.async_update_live()
 
     assert meter.word_order == "big"
-    assert meter.dual_source is True
     assert meter.live.voltage_l1_n == 231.2
 
 
@@ -132,16 +135,13 @@ async def test_meter_without_settings_still_polls(
     meter = EM4M(mock_modbus_unit)
 
     await meter.async_update_live()
-
-    assert meter.settings is None
-    assert meter.dual_source is None
-    assert meter.wiring is None
-    assert meter.terminals is not None
     assert meter.live.voltage_l1_n == 231.2
 
     report = await meter.async_update_energy()
     assert report.updated == {"energy", "terminals"}
-    assert report.complete
+    assert set(report.failed) == {"settings"}
+    assert meter.dual_source is None
+    assert meter.wiring is None
 
 
 async def test_silent_meter_retries_setup(mock_modbus_unit: MockModbusUnit) -> None:
@@ -194,12 +194,7 @@ async def test_dg_flag_reads_bit_zero(mock_modbus_unit: MockModbusUnit) -> None:
 
 async def test_reads_per_poll(em4m: EM4M, mock_modbus_unit: MockModbusUnit) -> None:
     await em4m.async_ensure_setup()
-    assert take_reads(mock_modbus_unit) == [
-        "holding 4 +12",
-        "holding 46 +1",
-        "holding 70 +1",
-        "input 684 +2",
-    ]
+    assert take_reads(mock_modbus_unit) == ["holding 70 +1", "input 684 +2"]
 
     await em4m.async_update_live()
     assert take_reads(mock_modbus_unit) == ["input 0 +58", "input 710 +1"]
@@ -311,7 +306,8 @@ async def test_write_to_a_block_the_meter_lacks(
     meter = EM4M(mock_modbus_unit)
     await meter.async_ensure_setup()
 
-    with pytest.raises(AttributeError, match="terminals"):
+    # The meter's refusal comes back as a Modbus error.
+    with pytest.raises(IllegalDataAddressError):
         await meter.async_write_setting("terminals", "input_terminals", 1)
 
 

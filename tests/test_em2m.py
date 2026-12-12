@@ -50,8 +50,7 @@ async def test_reads_per_poll(em2m: EM2M, mock_modbus_unit: MockModbusUnit) -> N
         (event.register_type, event.address, event.count)
         for event in mock_modbus_unit.read_events
     ] == [
-        ("holding", 13, 1),  # setup: does the meter serve its settings
-        ("input", 14, 14),  # live
+        ("input", 14, 14),  # live: no setup reads first
         ("input", 0, 34),  # energy and max demand in one block
         ("holding", 13, 1),  # settings
     ]

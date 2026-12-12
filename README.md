@@ -16,8 +16,9 @@ meter: per-phase and average voltages, currents, active, reactive and apparent
 power, power factor, frequency, DG sensing, mains and DG energy, per-phase
 import and export energy, maximum demand and the serial number.
 
-Setup reads the meter's float word order from holding register 40070 (ABCD or
-CDAB). A meter that refuses that register is read big-endian (ABCD).
+Setup, run by the first poll, reads the meter's float word order from holding
+register 40070 (ABCD or CDAB) and its serial number. A meter that refuses the
+word order register is read big-endian (ABCD).
 
 **`EM2M`** reads the EM2M-1P-C-100A single-phase meter: active, reactive and
 apparent power, voltage, current, power factor, frequency, energy and maximum
@@ -79,8 +80,8 @@ read back, and `SelecWriteError` is raised if the meter keeps another value.
 await meter.async_write_setting("settings", "backlight_off", 600)
 ```
 
-Setup checks which settings blocks a meter serves; one it refuses is `None` and
-skipped. The line settings (baud rate, parity and stop bits) are not covered:
+Every meter has its settings blocks; one the meter refuses lands in the energy
+poll's `failed`, like any other read that fails. The line settings (baud rate, parity and stop bits) are not covered:
 they are set on the front panel, together with the bus.
 
 ## Energy counters
